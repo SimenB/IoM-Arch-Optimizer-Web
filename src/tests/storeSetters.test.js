@@ -258,21 +258,6 @@ describe.sequential('[CRITICAL] Store - State Setters', () => {
       expect(useStore.getState().external_levels[28]).toBe(66);
     });
 
-    it('keeps Obelisk Level at 66 or above while Ascension 1 is set', () => {
-      const store = useStore.getState();
-      store.setSetting('asc1_unlocked', true);
-
-      store.setExternalGroup([28], 50);
-
-      expect(useStore.getState().external_levels[28]).toBe(66);
-    });
-
-    it('allows any Obelisk Level without Ascension 1', () => {
-      useStore.getState().setExternalGroup([28], 50);
-
-      expect(useStore.getState().external_levels[28]).toBe(50);
-    });
-
     it('raises Obelisk Level to 66 for an imported Ascension 1 save without it', () => {
       useStore.getState().loadStateFromJson({ settings: { asc1_unlocked: true }, external_upgrades: {} });
 

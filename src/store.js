@@ -264,9 +264,7 @@ const useStore = create(
   setExternalGroup: (rows, value) => set((state) => {
     const newExt = { ...state.external_levels };
     rows.forEach(r => newExt[r] = value === '' ? '' : (parseInt(value) || 0));
-    // '' is a mid-edit value; the input's blur handler writes a number, which is clamped then.
-    if (newExt[OBELISK_ROW] === '') return { external_levels: newExt };
-    return { external_levels: withAscensionObelisk({ asc1_unlocked: state.asc1_unlocked, external_levels: newExt }).external_levels };
+    return { external_levels: newExt };
   }),
   setCalculatedStats: (stats) => set({ calculated_stats: stats }),
   setCompendiumTargetFloor: (val) => set({ compendium_target_floor: parseInt(val) || 1 }),

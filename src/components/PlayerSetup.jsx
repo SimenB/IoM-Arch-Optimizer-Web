@@ -857,6 +857,8 @@ export default function PlayerSetup() {
               {EXTERNAL_UI_GROUPS.map((group) => {
                   if (group.id === 'hestia' || group.id === 'hades') return null; 
                   const current_val = external_levels[group.rows[0]] ?? (group.id === 'founder' ? -1 : 0);
+                  // Ascension 1 unlocks at Obelisk 66; applied on blur so typing a new level is not clamped per keystroke.
+                  const min_val = group.id === 'obelisk' && asc1_unlocked ? 66 : (group.ui_type === 'pet' ? -1 : 0);
                   
                   return (
                     <div key={group.id} id={`setup-ext-${group.id}`} className="st-container flex flex-col items-center justify-between p-4 text-center">
@@ -941,7 +943,7 @@ export default function PlayerSetup() {
                               if (group.id === 'axolotl' || group.id === 'dino' || group.id === 'founder') {
                                 setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 11, Math.max(0, val)));
                               } else {
-                                setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 9999, Math.max(group.ui_type === 'pet' ? -1 : 0, val)));
+                                setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 9999, Math.max(min_val, val)));
                               }
                             }}
                           />
@@ -951,7 +953,7 @@ export default function PlayerSetup() {
                                 if (group.id === 'axolotl' || group.id === 'dino' || group.id === 'founder') {
                                   setExternalGroup(group.rows, Math.max(0, current_val - 1));
                                 } else {
-                                  setExternalGroup(group.rows, Math.max(group.ui_type === 'pet' ? -1 : 0, current_val - 1));
+                                  setExternalGroup(group.rows, Math.max(min_val, current_val - 1));
                                 }
                               }} 
                               disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val < 0)}
