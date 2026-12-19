@@ -247,7 +247,7 @@ export default function TourGuide() {
       addExt('geoduck', 'Geoduck Tribute: Enter the number of Mythic Chests owned. You can find this in your game\'s Relic menu by looking at the summary window at the top.');
       addExt('avada', 'Avada-Keda Skill: Check this box if you have purchased this skill in the game.');
       addExt('block', 'Block Bonker Skill: Check this box if you have purchased this skill in the game.');
-      addExt('founder', 'Founder Lounge: Check the box if you bought Founder, then enter your Founder tier (1-13). From tier 5, each tier gives +0.75% Fragment Gain.');
+      addExt('founder', 'Founder Lounge: Check the box if you bought Founder, then enter your Founder tier (0-13). From tier 5, each tier gives +0.75% Fragment Gain.');
       addExt('arch_bundle', 'Archaeology Bundle: If you are past OB30 and don\'t see the VP bundle in the game store, you already bought it! Check the box.');
       addExt('asc_bundle', 'Ascension Bundle: Same as the Arch bundle, but requires defeating OB66.');
       addExt('arch_card', 'Arch Ability Card: 0=Not Owned, 1=Base, 2=Gilded, 3=Poly, 4=Infernal. If Infernal, remember to fill out the negative bonus buff below it!');

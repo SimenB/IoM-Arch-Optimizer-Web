@@ -198,7 +198,7 @@ export default function PlayerSetup() {
     const syncedProfiles = (state.profiles || []).map(profile => {
       const syncedProfile = JSON.parse(JSON.stringify(profile)); // Deep clone
       if (syncedProfile.data && syncedProfile.data.external_levels) {
-        // Add missing rows 22-29 with default value 0
+        // Add missing rows 22-29 with default value 0 (-1 for Founder: not purchased)
         if (syncedProfile.data.external_levels[22] === undefined) syncedProfile.data.external_levels[22] = 0;  // Lynx Star
         if (syncedProfile.data.external_levels[23] === undefined) syncedProfile.data.external_levels[23] = 0;  // Kromak Statue
         if (syncedProfile.data.external_levels[24] === undefined) syncedProfile.data.external_levels[24] = 0;  // W4 Statues Gilded
@@ -206,7 +206,7 @@ export default function PlayerSetup() {
         if (syncedProfile.data.external_levels[26] === undefined) syncedProfile.data.external_levels[26] = 0;  // Divine Challenge 14
         if (syncedProfile.data.external_levels[27] === undefined) syncedProfile.data.external_levels[27] = 0;  // Divine Challenge 17
         if (syncedProfile.data.external_levels[28] === undefined) syncedProfile.data.external_levels[28] = 0;  // Obelisk Level
-        if (syncedProfile.data.external_levels[29] === undefined) syncedProfile.data.external_levels[29] = 0;  // Founder Lounge Tier
+        if (syncedProfile.data.external_levels[29] === undefined) syncedProfile.data.external_levels[29] = -1;  // Founder Lounge Tier
       }
       return syncedProfile;
     });
@@ -855,7 +855,7 @@ export default function PlayerSetup() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {EXTERNAL_UI_GROUPS.map((group) => {
                   if (group.id === 'hestia' || group.id === 'hades') return null; 
-                  const current_val = external_levels[group.rows[0]] ?? 0;
+                  const current_val = external_levels[group.rows[0]] ?? (group.id === 'founder' ? -1 : 0);
                   
                   return (
                     <div key={group.id} id={`setup-ext-${group.id}`} className="st-container flex flex-col items-center justify-between p-4 text-center">
@@ -908,8 +908,8 @@ export default function PlayerSetup() {
                           <label className="flex items-start gap-2 cursor-pointer font-bold mb-1 text-xs mt-2 text-left leading-tight">
                             <input
                               type="checkbox"
-                              checked={current_val > 0}
-                              onChange={(e) => setExternalGroup(group.rows, e.target.checked ? 1 : 0)}
+                              checked={current_val >= 0}
+                              onChange={(e) => setExternalGroup(group.rows, e.target.checked ? 0 : -1)}
                               className="w-5 h-5 accent-st-orange shrink-0 mt-0.5"
                             />
                             <span>Founder Purchased</span>
@@ -923,13 +923,13 @@ export default function PlayerSetup() {
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9-]*"
-                            className={`st-input ${(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0) ? 'opacity-30 cursor-not-allowed' : ''}`} 
+                            className={`st-input ${(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val < 0) ? 'opacity-30 cursor-not-allowed' : ''}`} 
                             value={current_val >= 0 ? current_val : 0} 
-                            disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0)} 
+                            disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val < 0)} 
                             onFocus={(e) => e.target.select()}
                             onChange={(e) => {
                               const val = parseIntStrict(e.target.value, 0);
-                              if (group.id === 'axolotl' || group.id === 'dino') {
+                              if (group.id === 'axolotl' || group.id === 'dino' || group.id === 'founder') {
                                 setExternalGroup(group.rows, Math.max(0, val));
                               } else {
                                 setExternalGroup(group.rows, val);
@@ -937,7 +937,7 @@ export default function PlayerSetup() {
                             }} 
                             onBlur={(e) => {
                               const val = parseIntStrict(e.target.value, 0);
-                              if (group.id === 'axolotl' || group.id === 'dino') {
+                              if (group.id === 'axolotl' || group.id === 'dino' || group.id === 'founder') {
                                 setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 11, Math.max(0, val)));
                               } else {
                                 setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 9999, Math.max(group.ui_type === 'pet' ? -1 : 0, val)));
@@ -947,18 +947,18 @@ export default function PlayerSetup() {
                           <div className="flex flex-wrap justify-center gap-1 mt-2 w-full">
                             <button 
                               onClick={() => {
-                                if (group.id === 'axolotl' || group.id === 'dino') {
+                                if (group.id === 'axolotl' || group.id === 'dino' || group.id === 'founder') {
                                   setExternalGroup(group.rows, Math.max(0, current_val - 1));
                                 } else {
                                   setExternalGroup(group.rows, Math.max(group.ui_type === 'pet' ? -1 : 0, current_val - 1));
                                 }
                               }} 
-                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0)}
+                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val < 0)}
                               className="flex-1 min-w-10 px-1 py-1 text-xs bg-st-secondary text-st-text rounded border border-st-border hover:border-st-orange transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                             >-1</button>
                             <button 
                               onClick={() => setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 9999, current_val + 1))} 
-                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0)}
+                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val < 0)}
                               className="flex-1 min-w-10 px-1 py-1 text-xs bg-st-secondary text-st-text rounded border border-st-border hover:border-st-orange transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                             >+1</button>
                             {(group.id === 'axolotl' || group.id === 'dino') && (
