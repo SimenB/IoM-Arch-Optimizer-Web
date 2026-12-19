@@ -358,7 +358,7 @@ const useStore = create(
   resetState: () => set((_state) => {
     const defaultExt = { };
     EXTERNAL_UI_GROUPS.forEach(g => {
-      if (g.ui_type === 'pet') {
+      if (g.ui_type === 'pet' || g.id === 'founder') {
         defaultExt[ g.rows[ 0 ] ] = -1;
       }
     });
@@ -525,7 +525,7 @@ const useStore = create(
       if (newExt[26] === undefined) newExt[26] = 0;  // Divine Challenge 14
       if (newExt[27] === undefined) newExt[27] = 0;  // Divine Challenge 17
       if (newExt[28] === undefined) newExt[28] = 0;  // Obelisk Level
-      if (newExt[29] === undefined) newExt[29] = 0;  // Founder Lounge Tier
+      if (newExt[29] === undefined) newExt[29] = -1;  // Founder Lounge Tier (not purchased)
 
       // Legacy Fallback for very old Streamlit JSON files where Hades was inside settings
       if (data.settings && data.settings.hades_idol_level !== undefined && newExt[21] === undefined) {
