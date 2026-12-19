@@ -24,6 +24,17 @@ const isMobileDevice = () => {
   return isMobileUA || (isTouch && window.innerWidth <= 768);
 };
 
+// Ascension 1 unlocks at Obelisk 66, so an Asc1 workspace has cleared at least Obelisk 66.
+const OBELISK_ROW = 28;
+const ASC1_MIN_OBELISK = 66;
+
+const withAscensionObelisk = (data) => {
+  if (!data || !data.asc1_unlocked) return data;
+  const ext = data.external_levels || {};
+  if ((parseInt(ext[OBELISK_ROW]) || 0) >= ASC1_MIN_OBELISK) return data;
+  return { ...data, external_levels: { ...ext, [OBELISK_ROW]: ASC1_MIN_OBELISK } };
+};
+
 const getWorkspaceSnapshot = (state) => ({
   asc1_unlocked: state.asc1_unlocked,
   asc2_unlocked: state.asc2_unlocked,
@@ -78,7 +89,7 @@ const useStore = create(
   
   // Upgrades & Cards
   upgrade_levels: {},
-  external_levels: {},
+  external_levels: { [OBELISK_ROW]: ASC1_MIN_OBELISK },
   cards: {},
   card_progress: {},
   frags: { com: 0, rare: 0, epic: 0, leg: 0, myth: 0, div: 0 },
@@ -189,6 +200,10 @@ const useStore = create(
       updates.upgrade_levels = newUpgs;
     }
 
+    if (key === 'asc1_unlocked' && value) {
+      updates.external_levels = withAscensionObelisk({ asc1_unlocked: true, external_levels: state.external_levels }).external_levels;
+    }
+
     // --- ENFORCE SANITIZATION FOR ASCENSION 1 ---
     if (key === 'asc1_unlocked' && value === false) {
       updates.asc2_unlocked = false; // Cascading lock
@@ -249,7 +264,9 @@ const useStore = create(
   setExternalGroup: (rows, value) => set((state) => {
     const newExt = { ...state.external_levels };
     rows.forEach(r => newExt[r] = value === '' ? '' : (parseInt(value) || 0));
-    return { external_levels: newExt };
+    // '' is a mid-edit value; the input's blur handler writes a number, which is clamped then.
+    if (newExt[OBELISK_ROW] === '') return { external_levels: newExt };
+    return { external_levels: withAscensionObelisk({ asc1_unlocked: state.asc1_unlocked, external_levels: newExt }).external_levels };
   }),
   setCalculatedStats: (stats) => set({ calculated_stats: stats }),
   setCompendiumTargetFloor: (val) => set({ compendium_target_floor: parseInt(val) || 1 }),
@@ -276,7 +293,7 @@ const useStore = create(
   loadProfile: (id) => set((state) => {
     const prof = state.profiles.find(p => p.id === id);
     if (!prof) return { };
-    return { ...prof.data, activeProfileId: id }; // Dumps snapshot back into the workspace
+    return { ...withAscensionObelisk(prof.data), activeProfileId: id }; // Dumps snapshot back into the workspace
   }),
   renameProfile: (id, newName) => set((state) => ({
     profiles: state.profiles.map(p => p.id === id ? { ...p, name: newName } : p)
@@ -600,9 +617,11 @@ const useStore = create(
       }
     }
 
+    newState.external_levels = withAscensionObelisk(newState).external_levels;
+
     // Profile Injection: Legacy Auto-Migration vs V2 Import
     if (data.profiles) {
-      newState.profiles = data.profiles;
+      newState.profiles = data.profiles.map(p => ({ ...p, data: withAscensionObelisk(p.data) }));
       newState.activeProfileId = data.activeProfileId !== undefined ? data.activeProfileId : null;
 
       // Smart Auto-Matcher: Perform a semantic comparison to heal the workspace if it mathematically matches a profile!
@@ -680,6 +699,14 @@ const useStore = create(
     {
       name: 'iom-optimizer-storage', // The unique key used in the browser's IndexedDB
       storage: createJSONStorage(() => idbStorage),
+      version: 1,
+      migrate: (persisted, version) => {
+        if (version >= 1) return persisted;
+        return {
+          ...withAscensionObelisk(persisted),
+          profiles: (persisted.profiles || []).map(p => ({ ...p, data: withAscensionObelisk(p.data) })),
+        };
+      },
       partialize: (state) => {
         // Prevent ephemeral states (like the active tour) from saving to IndexedDB.
         // debugRngSeed and useJsKernel intentionally excluded: developer-only

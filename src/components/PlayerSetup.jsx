@@ -20,6 +20,7 @@ export default function PlayerSetup() {
   const { asc1_unlocked, asc2_unlocked, arch_level, current_max_floor, starting_speed_pool, base_stats, upgrade_levels, external_levels, cards, arch_ability_infernal_bonus, total_infernal_cards, geoduck_unlocked, hades_unlocked, calculated_stats, setSetting, setBaseStat, setUpgradeLevel, setCardLevel, setExternalGroup, loadStateFromJson, setSandboxStat, hideMaxed, setHideMaxed, useGridLayout, setUseGridLayout, activeSubTab, setActiveSubTab, setActiveTab, setSimActiveSubTab, profiles, activeProfileId, createProfile, loadProfile, saveToProfile, renameProfile, deleteProfile, resetState } = useStore();
   const [isDragging, setIsDragging] = useState(false);
   const [showDiffModal, setShowDiffModal] = useState(false);
+  const canAscend = asc1_unlocked || (parseInt(external_levels[28]) || 0) >= 66;
 
   const diffs = useMemo(() => {
     if (!showDiffModal || !activeProfileId) return [ ];
@@ -440,7 +441,7 @@ export default function PlayerSetup() {
           <h3 className="font-bold mb-4 flex items-center gap-2">⚙️ Global Settings</h3>
           
           <label data-tour="setup-asc" className="flex items-center gap-2 mb-2 cursor-pointer">
-            <input type="checkbox" checked={asc1_unlocked} onChange={(e) => {
+            <input type="checkbox" disabled={!canAscend} checked={asc1_unlocked} onChange={(e) => {
               const isAscending = e.target.checked;
               setSetting('asc1_unlocked', isAscending);
               if (!isAscending) setSetting('asc2_unlocked', false);
@@ -453,7 +454,7 @@ export default function PlayerSetup() {
                 }
               }
             }} className="w-5 h-5 accent-st-orange" />
-            <span>Ascension 1 Unlocked</span>
+            <span className={!canAscend ? "opacity-50" : ""}>Ascension 1 Unlocked{!canAscend && " (requires Obelisk 66)"}</span>
           </label>
 
           <label className="flex items-center gap-2 mb-4 cursor-pointer text-st-text">

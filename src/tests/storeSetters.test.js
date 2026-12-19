@@ -248,6 +248,40 @@ describe.sequential('[CRITICAL] Store - State Setters', () => {
     });
   });
 
+  describe('Ascension 1 requires Obelisk 66', () => {
+    it('raises Obelisk Level to 66 when Ascension 1 is set', () => {
+      const store = useStore.getState();
+      store.setExternalGroup([28], 40);
+
+      store.setSetting('asc1_unlocked', true);
+
+      expect(useStore.getState().external_levels[28]).toBe(66);
+    });
+
+    it('keeps Obelisk Level at 66 or above while Ascension 1 is set', () => {
+      const store = useStore.getState();
+      store.setSetting('asc1_unlocked', true);
+
+      store.setExternalGroup([28], 50);
+
+      expect(useStore.getState().external_levels[28]).toBe(66);
+    });
+
+    it('allows any Obelisk Level without Ascension 1', () => {
+      useStore.getState().setExternalGroup([28], 50);
+
+      expect(useStore.getState().external_levels[28]).toBe(50);
+    });
+
+    it('raises Obelisk Level to 66 for an imported Ascension 1 save without it', () => {
+      useStore.getState().loadStateFromJson({ settings: { asc1_unlocked: true }, external_upgrades: {} });
+
+      const state = useStore.getState();
+      expect(state.external_levels[28]).toBe(66);
+      expect(state.profiles.at(-1).data.external_levels[28]).toBe(66);
+    });
+  });
+
   describe('setExternalGroup Edge Cases', () => {
     it('should handle empty array gracefully', () => {
       const store = useStore.getState();
