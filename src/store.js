@@ -507,6 +507,8 @@ const useStore = create(
       if (newExt[25] === undefined) newExt[25] = 0;  // World Quest 22
       if (newExt[26] === undefined) newExt[26] = 0;  // Divine Challenge 14
       if (newExt[27] === undefined) newExt[27] = 0;  // Divine Challenge 17
+      if (newExt[28] === undefined) newExt[28] = 0;  // Obelisk Level
+      if (newExt[29] === undefined) newExt[29] = 0;  // Founder Lounge Tier
 
       // Legacy Fallback for very old Streamlit JSON files where Hades was inside settings
       if (data.settings && data.settings.hades_idol_level !== undefined && newExt[21] === undefined) {

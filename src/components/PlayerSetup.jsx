@@ -198,13 +198,15 @@ export default function PlayerSetup() {
     const syncedProfiles = (state.profiles || []).map(profile => {
       const syncedProfile = JSON.parse(JSON.stringify(profile)); // Deep clone
       if (syncedProfile.data && syncedProfile.data.external_levels) {
-        // Add missing rows 22-27 with default value 0
+        // Add missing rows 22-29 with default value 0
         if (syncedProfile.data.external_levels[22] === undefined) syncedProfile.data.external_levels[22] = 0;  // Lynx Star
         if (syncedProfile.data.external_levels[23] === undefined) syncedProfile.data.external_levels[23] = 0;  // Kromak Statue
         if (syncedProfile.data.external_levels[24] === undefined) syncedProfile.data.external_levels[24] = 0;  // W4 Statues Gilded
         if (syncedProfile.data.external_levels[25] === undefined) syncedProfile.data.external_levels[25] = 0;  // World Quest 22
         if (syncedProfile.data.external_levels[26] === undefined) syncedProfile.data.external_levels[26] = 0;  // Divine Challenge 14
         if (syncedProfile.data.external_levels[27] === undefined) syncedProfile.data.external_levels[27] = 0;  // Divine Challenge 17
+        if (syncedProfile.data.external_levels[28] === undefined) syncedProfile.data.external_levels[28] = 0;  // Obelisk Level
+        if (syncedProfile.data.external_levels[29] === undefined) syncedProfile.data.external_levels[29] = 0;  // Founder Lounge Tier
       }
       return syncedProfile;
     });
@@ -864,7 +866,7 @@ export default function PlayerSetup() {
                           <img key={i} src={`/assets/upgrades/external/${img}`} alt={group.name} style={{ imageRendering: 'pixelated', width: i === 0 ? UI_EXT_SKILL_ICON : UI_EXT_SKILL_TEXT }} onError={(e) => e.target.style.display = 'none'} />
                         ))}
                         {group.img && (
-                          <img src={`/assets/upgrades/external/${group.img}`} alt={group.name} style={{ imageRendering: 'pixelated', width: UI_EXT_IMG_STD }} onError={(e) => e.target.style.display = 'none'} />
+                          <img src={`/assets/upgrades/external/${group.img}`} alt={group.name} style={{ imageRendering: 'pixelated', width: UI_EXT_IMG_STD, maxHeight: group.img_max_height, objectFit: 'contain' }} onError={(e) => e.target.style.display = 'none'} />
                         )}
                         {group.ui_type === 'card' && current_val > 0 && (
                           <div className="relative flex items-center justify-center" style={{ width: UI_BLOCK_CARD_WIDTH * 0.8, height: UI_BLOCK_CARD_WIDTH * 1.0 }}>
@@ -901,6 +903,18 @@ export default function PlayerSetup() {
                             <span>{group.id === 'axolotl' ? 'Axolotl Pet Unlocked' : 'Dino Pet Unlocked'}</span>
                           </label>
                         )}
+
+                        {group.id === 'founder' && (
+                          <label className="flex items-start gap-2 cursor-pointer font-bold mb-1 text-xs mt-2 text-left leading-tight">
+                            <input
+                              type="checkbox"
+                              checked={current_val > 0}
+                              onChange={(e) => setExternalGroup(group.rows, e.target.checked ? 1 : 0)}
+                              className="w-5 h-5 accent-st-orange shrink-0 mt-0.5"
+                            />
+                            <span>Founder Purchased</span>
+                          </label>
+                        )}
                       </div>
 
                       {(group.ui_type === 'number' || group.ui_type === 'pet' || group.ui_type === 'card') && (
@@ -909,9 +923,9 @@ export default function PlayerSetup() {
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9-]*"
-                            className={`st-input ${(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) ? 'opacity-30 cursor-not-allowed' : ''}`} 
+                            className={`st-input ${(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0) ? 'opacity-30 cursor-not-allowed' : ''}`} 
                             value={current_val >= 0 ? current_val : 0} 
-                            disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0)} 
+                            disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0)} 
                             onFocus={(e) => e.target.select()}
                             onChange={(e) => {
                               const val = parseIntStrict(e.target.value, 0);
@@ -939,12 +953,12 @@ export default function PlayerSetup() {
                                   setExternalGroup(group.rows, Math.max(group.ui_type === 'pet' ? -1 : 0, current_val - 1));
                                 }
                               }} 
-                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0)}
+                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0)}
                               className="flex-1 min-w-10 px-1 py-1 text-xs bg-st-secondary text-st-text rounded border border-st-border hover:border-st-orange transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                             >-1</button>
                             <button 
                               onClick={() => setExternalGroup(group.rows, Math.min(group.max !== undefined ? group.max : 9999, current_val + 1))} 
-                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0)}
+                              disabled={(group.id === 'geoduck' && !geoduck_unlocked) || ((group.id === 'axolotl' || group.id === 'dino') && current_val < 0) || (group.id === 'founder' && current_val === 0)}
                               className="flex-1 min-w-10 px-1 py-1 text-xs bg-st-secondary text-st-text rounded border border-st-border hover:border-st-orange transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                             >+1</button>
                             {(group.id === 'axolotl' || group.id === 'dino') && (
