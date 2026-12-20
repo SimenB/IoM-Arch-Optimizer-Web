@@ -248,6 +248,14 @@ describe.sequential('[CRITICAL] Store - State Setters', () => {
     });
   });
 
+  describe('loadStateFromJson', () => {
+    it('leaves Founder Lounge not purchased for a save without it', () => {
+      useStore.getState().loadStateFromJson({ settings: {}, external_upgrades: {} });
+
+      expect(useStore.getState().external_levels[29]).toBe(-1);
+    });
+  });
+
   describe('Ascension 1 requires Obelisk 66', () => {
     it('raises Obelisk Level to 66 when Ascension 1 is set', () => {
       const store = useStore.getState();

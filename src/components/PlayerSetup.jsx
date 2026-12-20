@@ -53,7 +53,9 @@ export default function PlayerSetup() {
 
     EXTERNAL_UI_GROUPS.forEach(g => {
       const id = g.rows[0];
-      check('External Upgrades', g.name, d.external_levels[id] || 0, external_levels[id] || 0, () => setExternalGroup(g.rows, d.external_levels[id] || 0));
+      const unset_val = g.id === 'founder' ? -1 : 0;
+      const saved_val = (d.external_levels[id] ?? unset_val) || 0;
+      check('External Upgrades', g.name, saved_val, (external_levels[id] ?? unset_val) || 0, () => setExternalGroup(g.rows, saved_val));
     });
 
     const tierNames =[ 'None', 'Regular', 'Gilded', 'Poly', 'Infernal' ];
@@ -179,7 +181,7 @@ export default function PlayerSetup() {
         external_upgrades["Kromak Statue"] = state.external_levels[group.rows[0]] || 0;  // Row 23: toggle
         external_upgrades["W4 Statues Gilded"] = state.external_levels[group.rows[1]] || 0;  // Row 24: count
       } else {
-        external_upgrades[group.name] = state.external_levels[group.rows[0]] || 0;
+        external_upgrades[group.name] = (state.external_levels[group.rows[0]] ?? (group.id === 'founder' ? -1 : 0)) || 0;
       }
     });
     external_upgrades["Geoduck Unlocked"] = !!state.geoduck_unlocked;
