@@ -55,7 +55,9 @@ export default function PlayerSetup() {
       const id = g.rows[0];
       const unset_val = g.id === 'founder' ? -1 : 0;
       const saved_val = (d.external_levels[id] ?? unset_val) || 0;
-      check('External Upgrades', g.name, saved_val, (external_levels[id] ?? unset_val) || 0, () => setExternalGroup(g.rows, saved_val));
+      // Ascension 1 unlocks at Obelisk 66; revert Ascension 1 first to restore a lower saved level.
+      const revert_val = g.id === 'obelisk' && asc1_unlocked ? Math.max(66, saved_val) : saved_val;
+      check('External Upgrades', g.name, saved_val, (external_levels[id] ?? unset_val) || 0, () => setExternalGroup(g.rows, revert_val));
     });
 
     const tierNames =[ 'None', 'Regular', 'Gilded', 'Poly', 'Infernal' ];
