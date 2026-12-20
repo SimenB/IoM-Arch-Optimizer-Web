@@ -494,8 +494,9 @@ const useStore = create(
             group.rows.forEach(r => newExt[r] = data.external_upgrades[group.name]);
           }
         } else {
-          // Default to 0 for missing groups
-          group.rows.forEach(r => newExt[r] = 0);
+          // Default to 0 for missing groups (-1 for Founder: not purchased)
+          const missing_val = group.id === 'founder' ? -1 : 0;
+          group.rows.forEach(r => newExt[r] = missing_val);
         }
       });
       
@@ -508,7 +509,6 @@ const useStore = create(
       if (newExt[26] === undefined) newExt[26] = 0;  // Divine Challenge 14
       if (newExt[27] === undefined) newExt[27] = 0;  // Divine Challenge 17
       if (newExt[28] === undefined) newExt[28] = 0;  // Obelisk Level
-      if (newExt[29] === undefined) newExt[29] = -1;  // Founder Lounge Tier (not purchased)
 
       // Legacy Fallback for very old Streamlit JSON files where Hades was inside settings
       if (data.settings && data.settings.hades_idol_level !== undefined && newExt[21] === undefined) {

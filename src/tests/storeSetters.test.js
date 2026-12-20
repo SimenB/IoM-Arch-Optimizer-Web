@@ -248,6 +248,14 @@ describe.sequential('[CRITICAL] Store - State Setters', () => {
     });
   });
 
+  describe('loadStateFromJson', () => {
+    it('leaves Founder Lounge not purchased for a save without it', () => {
+      useStore.getState().loadStateFromJson({ settings: {}, external_upgrades: {} });
+
+      expect(useStore.getState().external_levels[29]).toBe(-1);
+    });
+  });
+
   describe('setExternalGroup Edge Cases', () => {
     it('should handle empty array gracefully', () => {
       const store = useStore.getState();
