@@ -254,6 +254,17 @@ describe.sequential('[CRITICAL] Store - State Setters', () => {
 
       expect(useStore.getState().external_levels[29]).toBe(-1);
     });
+
+    it('matches an imported profile saved without Founder Lounge', () => {
+      const save = { settings: {}, external_upgrades: {} };
+      useStore.getState().loadStateFromJson(save);
+      const { 29: _founder, ...ext } = useStore.getState().profiles.at(-1).data.external_levels;
+      const profile = { id: 'prof_old', name: 'Old', data: { ...useStore.getState().profiles.at(-1).data, external_levels: ext } };
+
+      useStore.getState().loadStateFromJson({ ...save, profiles: [profile], activeProfileId: null });
+
+      expect(useStore.getState().activeProfileId).toBe('prof_old');
+    });
   });
 
   describe('Ascension 1 requires Obelisk 66', () => {

@@ -95,7 +95,8 @@ export default function PlayerSetup() {
     if ((total_infernal_cards || 0) !== (active.data.total_infernal_cards || 0)) return true;
     if (!isEq(base_stats, active.data.base_stats)) return true;
     if (!isEq(upgrade_levels, active.data.upgrade_levels)) return true;
-    if (!isEq(external_levels, active.data.external_levels)) return true;
+    // A missing Founder Lounge Tier (row 29) means not purchased.
+    if (!isEq({ 29: -1, ...external_levels }, { 29: -1, ...active.data.external_levels })) return true;
     if (!isEq(cards, active.data.cards)) return true;
     
     return false;

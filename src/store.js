@@ -646,7 +646,8 @@ const useStore = create(
           (newState.total_infernal_cards || 0) === (snap.total_infernal_cards || 0) &&
           isEq(newState.base_stats, snap.base_stats) &&
           isEq(newState.upgrade_levels, snap.upgrade_levels) &&
-          isEq(newState.external_levels, snap.external_levels) &&
+          // A missing Founder Lounge Tier (row 29) means not purchased.
+          isEq({ 29: -1, ...newState.external_levels }, { 29: -1, ...snap.external_levels }) &&
           isEq(newState.cards, snap.cards)
         ) {
           matchedProfile = p;
